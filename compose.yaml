@@ -1,0 +1,23 @@
+# Build and start everything with:  docker compose up -d
+# After pulling new code:            docker compose up -d --build
+name: pagewatch
+
+services:
+  pagewatch:
+    build: .
+    image: pagewatch:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    ports:
+      # Open on the LAN so a tunnel or proxy on another machine can reach it.
+      # Use '127.0.0.1:${PAGEWATCH_PORT:-3000}:3000' to allow this machine only.
+      - '${PAGEWATCH_PORT:-3000}:3000'
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: 1gb
+    init: true
+
